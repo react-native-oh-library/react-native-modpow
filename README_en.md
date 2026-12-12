@@ -8,7 +8,7 @@ This project is based on [react-native-modpow](https://github.com/seald/react-na
 
 | Name | Version(Npm Address) | Release Information | Supported RN Version | Supported Autolink | Compile API Version | Community Baseline Version | Source code address |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| @react-native-ohos/react-native-modpow | [~ 1.1.0](https://www.npmjs.com/package/@react-native-ohos/react-native-modpow) | [GitHub Releases](https://github.com/react-native-oh-library/react-native-modpow/releases) | 0.84.* / 0.82.* / 0.77.* / 0.72.* | Yes | API12+ | 1.1.0 | [master](https://github.com/react-native-oh-library/react-native-modpow) |
+| @react-native-ohos/react-native-modpow | [~ 1.1.0](https://www.npmjs.com/package/@react-native-ohos/react-native-modpow) | [GitHub Releases](https://github.com/react-native-oh-library/react-native-modpow/releases) | 0.86.* / 0.84.* / 0.82.* / 0.77.* / 0.72.* | Yes | API12+ | 1.1.0 | [master](https://github.com/react-native-oh-library/react-native-modpow) |
 
 ## Introduction
 
@@ -35,7 +35,7 @@ yarn add @react-native-ohos/react-native-modpow
 
 |                                      | Supported Autolink | Supported RN Version |
 |--------------------------------------|--------------------|----------------------|
-| ~ 1.1.0                              | Yes                | 0.84 / 0.82 / 0.77 / 0.72 |
+| ~ 1.1.0                              | Yes                | 0.86 / 0.84 / 0.82 / 0.77 / 0.72 |
 
 Projects using Autolink need to be configured according to the [Autolink framework guide](https://atomgit.com/CPF-RN/ohos_react_native/blob/main/docs/en/02-development/02-development-guide/autolinking.md).
 
@@ -129,9 +129,9 @@ Then build and run the code.
 
 This document is verified based on the following versions:
 
-1. RNOH: 0.72.139; SDK: HarmonyOS API 12+; DevEco Studio: 5.0+.
+1. RNOH: 0.86.1; SDK: HarmonyOS API 12+; DevEco Studio: 5.0+ (also compatible with 0.72 / 0.77 / 0.82 / 0.84).
 
-The example has been adapted to four framework versions (0.72 / 0.77 / 0.82 / 0.84) and can be switched with a single `npm run framework` command (see [Quick Verification](#quick-verification-running-the-example)).
+The example has been adapted to five framework versions (0.72 / 0.77 / 0.82 / 0.84 / 0.86) and each can be switched with a single `npm run 0.86`-style command (see [Quick Verification](#quick-verification-running-the-example)).
 
 ### Permission Requirements
 
@@ -253,29 +253,31 @@ Click the run button in DevEco Studio to install the HAP on a device/emulator.
 
 ### Switching the RN Framework Version
 
-The example supports switching the RNOH framework version between `0.72` / `0.77` / `0.82` / `0.84` with a single command:
+The example uses the same `package_0.xx.json` preset layout as other OpenHarmony third-party libraries, and supports switching the RNOH framework version between `0.72` / `0.77` / `0.82` / `0.84` / `0.86` with a single command:
 
 ```bash
 cd example
-npm run framework -- 0.77              # switch the version (rewrites package.json / babel / oh-package)
-npm install --legacy-peer-deps         # reinstall dependencies
-npm run framework -- 0.77 --sync-har   # correct the HAR reference based on the actual HAR file in node_modules
+npm run 0.86                           # switch + reinstall deps + repack the library + build the JS bundle
 ```
 
-Or complete "switch + npm install + ohpm install" in one command:
+Or step by step:
 
 ```bash
-npm run run:harmony -- 0.77
+cd example
+node ./scripts/switch-version.js 0.86   # apply the package_0.86.json preset
+npm install --legacy-peer-deps          # reinstall dependencies
+npm run dev                             # generate the JS bundle
 ```
 
 When switching, the script automatically:
 
-- Rewrites the `react` / `react-native` / `@react-native-oh/react-native-harmony` versions and all devDependencies/overrides
+- Copies the matching `example/package_0.86.json` (version preset) over `example/package.json`
 - Updates the babel preset (0.72 uses `metro-react-native-babel-preset`, 0.77+ uses `@react-native/babel-preset`)
 - Syncs the `@rnoh/react-native-openharmony` HAR references in `harmony/oh-package.json5` and `harmony/entry/oh-package.json5` (0.72 uses `react_native_openharmony_release.har`, 0.77+ uses `react_native_openharmony.har`)
-- Cleans the stale `node_modules` / `oh_modules` / lock files when the version changes
+- Syncs the `@rnoh/hvigor-plugin` tgz in `harmony/hvigor/hvigor-config.json5` to the installed RNOH CLI version
+- Cleans the stale `node_modules` / `oh_modules` / lock files and autolinking outputs when the version changes
 
-The framework version currently in use is recorded in `example/.framework-version` (not committed to git).
+After switching, run Sync in DevEco Studio, or execute `ohpm install` once in `example/harmony` to sync the native dependencies (autolinking).
 
 ## Known Issues
 
@@ -308,7 +310,8 @@ None
 │   ├── index.ts                           # JS entry
 │   └── specs/v1/NativeModpow.ts           # TurboModule Spec
 ├── example/                               # example for gate check
-│   └── scripts/use-framework.js           # RNOH framework version switching script
+│   ├── package_0.72.json ~ package_0.86.json  # per-RNOH-version dependency presets
+│   └── scripts/switch-version.js          # RNOH framework version switching script
 ├── package.json
 ├── README.md                              # Chinese document
 ├── README_en.md                           # English document

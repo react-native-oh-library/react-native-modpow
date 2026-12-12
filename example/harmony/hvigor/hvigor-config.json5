@@ -1,9 +1,9 @@
 {
   "modelVersion": "6.0.1",
   "dependencies": {
-    // 短路径(file:./)：tgz 由 rnohos.py build hap 自动拷进 hvigor/(见 _provision_hvigor_plugin)，
-    // 避免长 file:../../node_modules/... 路径撑爆 hvigor pnpm 缓存键(ENAMETOOLONG / Win MAX_PATH)。
-    "@rnoh/hvigor-plugin": "file:./rnoh-hvigor-plugin-0.3.0.tgz"
+    // 指向已安装的 RNOH CLI 内置 hvigor 插件；switch-version.js 会按当前 RNOH 版本同步该文件名。
+    // 注意：首次切换版本后需先在 example 执行 npm install，插件 tgz 才会存在于 node_modules 中。
+    "@rnoh/hvigor-plugin": "file:../../node_modules/@react-native-oh/react-native-harmony-cli/harmony/rnoh-hvigor-plugin-0.86.1.tgz"
   },
   "execution": {
     // "analyze": "normal",                     /* Define the build analyze mode. Value: [ "normal" | "advanced" | "ultrafine" | false ]. Default: "normal" */
