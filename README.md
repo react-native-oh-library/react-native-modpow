@@ -8,7 +8,7 @@
 
 | 三方库名称 | 三方库版本（npm地址） | 发布信息 | 支持RN版本 | Autolink | 编译API版本 | 社区基线版本 | 源码地址 |
 | ------------ | ------------ | ------------------------------ | ------------- | ------------- |------------------------ | ------------- | ------------- |
-| @react-native-ohos/react-native-modpow | [~ 1.1.0](https://www.npmjs.com/package/@react-native-ohos/react-native-modpow) | [GitHub Releases](https://github.com/react-native-oh-library/react-native-modpow/releases) | 0.84.* / 0.82.* / 0.77.* / 0.72.* | 是 | API12+ | 1.1.0 | [master](https://github.com/react-native-oh-library/react-native-modpow) |
+| @react-native-ohos/react-native-modpow | [~ 1.1.0](https://www.npmjs.com/package/@react-native-ohos/react-native-modpow) | [GitHub Releases](https://github.com/react-native-oh-library/react-native-modpow/releases) | 0.86.* / 0.84.* / 0.82.* / 0.77.* / 0.72.* | 是 | API12+ | 1.1.0 | [master](https://github.com/react-native-oh-library/react-native-modpow) |
 
 ## 简介
 
@@ -35,7 +35,7 @@ yarn add @react-native-ohos/react-native-modpow
 
 |                                      | 是否支持autolink | RN框架版本 |
 |--------------------------------------|----------------|-----------|
-| ~ 1.1.0                              | 是             |  0.84 / 0.82 / 0.77 / 0.72     |
+| ~ 1.1.0                              | 是             |  0.86 / 0.84 / 0.82 / 0.77 / 0.72     |
 
 使用 AutoLink 的工程需要根据 [Autolink 框架指导文档](https://atomgit.com/CPF-RN/ohos_react_native/blob/main/docs/zh-cn/02-开发/02-开发指南/Autolinking.md) 配置。
 
@@ -129,9 +129,9 @@ ohpm install
 
 本文档内容基于以下版本验证通过：
 
-1. RNOH: 0.72.139; SDK: HarmonyOS API 12+; DevEco Studio: 5.0+。
+1. RNOH: 0.86.1; SDK: HarmonyOS API 12+; DevEco Studio: 5.0+（同时兼容 0.72 / 0.77 / 0.82 / 0.84）。
 
-Example 已适配 0.72 / 0.77 / 0.82 / 0.84 四个框架版本，可用 `npm run framework` 一键切换（见[快速验证](#快速验证运行-example)）。
+Example 已适配 0.72 / 0.77 / 0.82 / 0.84 / 0.86 五个框架版本，可用 `npm run 0.86` 等命令一键切换（见[快速验证](#快速验证运行-example)）。
 
 ### 权限要求
 
@@ -253,29 +253,31 @@ npm run dev
 
 ### 切换 RN 框架版本
 
-Example 支持在 `0.72` / `0.77` / `0.82` / `0.84` 之间一键切换 RNOH 框架版本：
+Example 采用与其他鸿蒙化三方库一致的 `package_0.xx.json` 版本预设方案，支持在 `0.72` / `0.77` / `0.82` / `0.84` / `0.86` 之间一键切换 RNOH 框架版本：
 
 ```bash
 cd example
-npm run framework -- 0.77              # 切换版本（改写 package.json / babel / oh-package）
-npm install --legacy-peer-deps         # 重装依赖
-npm run framework -- 0.77 --sync-har   # 按 node_modules 实际 HAR 文件校正指向
+npm run 0.86                           # 切换版本 + 重装依赖 + 重新打包库 + 生成 JS bundle
 ```
 
-或一条命令完成「切换 + npm install + ohpm install」：
+等价的分步操作：
 
 ```bash
-npm run run:harmony -- 0.77
+cd example
+node ./scripts/switch-version.js 0.86   # 应用 package_0.86.json 预设
+npm install --legacy-peer-deps          # 重装依赖
+npm run dev                             # 生成 JS bundle
 ```
 
 切换时脚本会自动：
 
-- 改写 `react` / `react-native` / `@react-native-oh/react-native-harmony` 版本及全部 devDependencies/overrides
+- 用 `example/package_0.86.json`（对应版本预设）覆盖 `example/package.json`
 - 更新 babel preset（0.72 用 `metro-react-native-babel-preset`，0.77+ 用 `@react-native/babel-preset`）
 - 同步 `harmony/oh-package.json5` 与 `harmony/entry/oh-package.json5` 中 `@rnoh/react-native-openharmony` 的 HAR 指向（0.72 为 `react_native_openharmony_release.har`，0.77+ 为 `react_native_openharmony.har`）
-- 版本变化时清理旧的 `node_modules` / `oh_modules` / lock 文件
+- 按当前 RNOH CLI 版本同步 `harmony/hvigor/hvigor-config.json5` 中的 `@rnoh/hvigor-plugin` 插件 tgz
+- 版本变化时清理旧的 `node_modules` / `oh_modules` / lock 及 autolinking 产物
 
-当前使用的框架版本记录在 `example/.framework-version`（不入库）。
+切换完成后请在 DevEco Studio 中 Sync，或在 `example/harmony` 执行一次 `ohpm install` 以同步 native 依赖（autolinking）。
 
 ## 遗留问题
 
@@ -308,7 +310,8 @@ npm run run:harmony -- 0.77
 │   ├── index.ts                           # JS 入口
 │   └── specs/v1/NativeModpow.ts           # TurboModule Spec
 ├── example/                               # 门禁 example
-│   └── scripts/use-framework.js           # RNOH 框架版本切换脚本
+│   ├── package_0.72.json ~ package_0.86.json  # 各 RNOH 版本依赖预设
+│   └── scripts/switch-version.js          # RNOH 框架版本切换脚本
 ├── package.json
 ├── README.md
 ├── README_en.md
